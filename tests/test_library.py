@@ -30,6 +30,16 @@ class LibraryTests(unittest.TestCase):
             library(self.path, apps=[{"package": "org.bad", "label": None}])
         self.assertEqual(len(library(self.path)), 2)
 
+    def test_note_follows_package_and_can_be_cleared(self):
+        note = "USB controller: movement works\nReconnect: didn't respond"
+        library(self.path, note=("org.two", note))
+        library(self.path, apps=[])
+        one, two = library(self.path, apps=self.apps)
+        self.assertIsNone(one["test_note"])
+        self.assertEqual(two["test_note"], note)
+        library(self.path, note=("org.two", ""))
+        self.assertIsNone(library(self.path)[1]["test_note"])
+
     def test_newer_schema(self):
         db = sqlite3.connect(self.path)
         db.execute("PRAGMA user_version = 2")

@@ -14,7 +14,7 @@ def database_path():
     return base / "playdroid" / "library.sqlite3"
 
 
-def library(path, *, apps=None, favorite=None, launched=None):
+def library(path, *, apps=None, favorite=None, launched=None, note=None):
     path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
     with closing(sqlite3.connect(path, timeout=2)) as db, db:
         db.row_factory = sqlite3.Row
@@ -37,6 +37,9 @@ def library(path, *, apps=None, favorite=None, launched=None):
             db.execute("UPDATE apps SET favorite = NOT favorite WHERE package=?", (favorite,))
         if launched:
             db.execute("UPDATE apps SET last_requested_at=? WHERE package=?", (time.time_ns(), launched))
+        if note is not None:
+            package, text = note
+            db.execute("UPDATE apps SET test_note=? WHERE package=?", (text or None, package))
         return [dict(row) for row in db.execute(
             "SELECT * FROM apps WHERE installed=1 ORDER BY label COLLATE NOCASE, package"
         )]

@@ -74,7 +74,7 @@ before cancellation. Physical Wayland testing and both playtests remain open.
 ## M4 · Arch release candidate · 4–7 days
 
 - [x] Build a wheel and an Arch PKGBUILD. Document Python, optional Qt and external Waydroid requirements. Add a desktop entry and original icon.
-- [ ] Run offline tests in hosted CI.
+- [x] Run offline tests in hosted CI.
 - [x] Test package install, upgrade and removal on a clean Arch-based system. Check that removal leaves synthetic data in Waydroid directories untouched.
 - [ ] Repeat three warm launches per test game. Record median and range for request time and manually observed time to playable state. Compare against the M0 baseline under the same conditions.
 - [x] Write a quick start, known limitations, troubleshooting guide and compatibility table.
@@ -93,7 +93,9 @@ passed the Python 3.11 CLI checks, failed during desktop dependency setup
 and cancelled 3.14. The revised workflow passed `actionlint`. Its shell steps
 passed locally in clean Python 3.11 and 3.14 Debian containers: 29 passed
 and 5 skipped without Qt, then 34 passed with Qt on each version.
-Hosted verification remains open. Synthetic timing tests confirm `request_ms`
+[Hosted run 2](https://github.com/MAXxDEVIL/PlayDroid/actions/runs/51639337165)
+passed CLI and offscreen desktop checks on Python 3.11 and 3.14 at `d0da7bf`.
+Synthetic timing tests confirm `request_ms`
 excludes preflight checks. No real launch times have been measured.
 
 **v0.1 release gate** — M0–M4 evidence exists, two games meet the ten-minute test on the AMD host, no outstanding data-loss or unintended system-change bugs remain, and a clean install succeeds. Keep the build labeled experimental until then.

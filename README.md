@@ -58,6 +58,12 @@ Metadata lives in `$XDG_DATA_HOME/playdroid/library.sqlite3`, defaulting to
 `~/.local/share/playdroid/library.sqlite3`. Cached apps remain visible during
 outages. Game saves stay in Android.
 
+Select an app and choose **Test note…** to record manual observations, even
+while offline. For native controllers, include the model, connection type,
+movement and buttons before and after reconnecting. Each package has one
+local note. Clear the text and accept to remove it. PlayDroid never infers
+controller support from a launch.
+
 `python -m unittest discover -v` includes offscreen desktop tests when Qt is
 installed. Run `env QT_SCALE_FACTOR=1.5 python -m unittest tests.test_gui`
 to repeat them at 150% scaling.

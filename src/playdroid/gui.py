@@ -9,7 +9,7 @@ import sqlite3
 
 from PySide6.QtCore import Qt, QThread
 from PySide6.QtWidgets import (
-    QApplication, QFileDialog, QHBoxLayout, QHeaderView, QLabel, QLineEdit,
+    QApplication, QFileDialog, QHBoxLayout, QHeaderView, QInputDialog, QLabel, QLineEdit,
     QMessageBox, QPushButton, QTabBar, QTableWidget, QTableWidgetItem,
     QVBoxLayout, QWidget,
 )
@@ -41,8 +41,8 @@ class Job(QThread):
             if self.action == "inspect":
                 self.stamp = inspect(Path(self.target), self.data)
                 return
-            if self.action == "favorite":
-                changes["favorite"] = self.target
+            if self.action in ("favorite", "note"):
+                changes[self.action] = self.target
             elif self.action == "install":
                 _, self.message = process_apk("install", self.target, self.data, self.invoke,
                                               lambda _: True, expected=self.stamp)
@@ -159,12 +159,14 @@ class Window(QWidget):
         footer.addStretch()
         self.cancel = QPushButton("Cancel")
         self.cancel.clicked.connect(self.interrupt)
+        self.note = QPushButton("Test note…")
+        self.note.clicked.connect(self.edit_note)
         self.favorite = QPushButton("Add favorite")
         self.play = QPushButton("Play")
         self.play.setObjectName("play")
         for button, action in ((self.favorite, "favorite"), (self.play, "play")):
             button.clicked.connect(lambda checked=False, a=action: self.begin(a, self.selected()))
-        for button in (self.cancel, self.favorite, self.play):
+        for button in (self.cancel, self.note, self.favorite, self.play):
             footer.addWidget(button)
         layout.addLayout(footer)
         self.begin("list")
@@ -180,9 +182,10 @@ class Window(QWidget):
         self.install.setEnabled(idle and self.online)
         self.play.setEnabled(idle and self.online and bool(package))
         self.favorite.setEnabled(idle and bool(package))
+        self.note.setEnabled(idle and bool(package))
         pinned = any(r["package"] == package and r["favorite"] for r in self.rows)
         self.favorite.setText("Remove favorite" if pinned else "Add favorite")
-        self.cancel.setVisible(not idle and self.job.action != "favorite")
+        self.cancel.setVisible(not idle and self.job.action not in ("favorite", "note"))
 
     def render(self):
         selected = self.selected()
@@ -213,6 +216,16 @@ class Window(QWidget):
         self.count.setText(f"{len(rows)} shown" if rows else "No apps to show")
         self.controls()
 
+    def edit_note(self):
+        package = self.selected()
+        current = next(r["test_note"] for r in self.rows if r["package"] == package) or ""
+        text, accepted = QInputDialog.getMultiLineText(
+            self, f"Test note · {package}",
+            "Record gameplay, controller input and reconnect results.\n"
+            "Clear the text to remove this local note.", current)
+        if accepted and text != current:
+            self.begin("note", (package, text))
+
     def pick(self):
         path, _ = QFileDialog.getOpenFileName(self, "Select an APK", "", "Android packages (*.apk *.APK)")
         if path:
@@ -226,7 +239,7 @@ class Window(QWidget):
         self.cancelling = False
         self.job = Job(self, action, target, stamp)
         self.job.finished.connect(self.complete)
-        if action != "favorite":
+        if action not in ("favorite", "note"):
             self.status.setText({"list": "Checking Waydroid…", "play": "Requesting launch…",
                                  "inspect": "Inspecting APK…", "install": "Installing APK…"}[action])
         self.controls()
@@ -245,7 +258,7 @@ class Window(QWidget):
             setup = not self.rows and job.error in (
                 "missing_runtime", "setup_required", "stopped", "starting", "unknown")
             self.setup.setVisible(setup)
-            for control in (self.tabs, self.search, self.table, self.count, self.favorite, self.play):
+            for control in (self.tabs, self.search, self.table, self.count, self.note, self.favorite, self.play):
                 control.setVisible(not setup)
         elif job.error and job.action in ("install", "play"):
             self.online = False

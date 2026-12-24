@@ -17,7 +17,7 @@ if HAS_QT:
     os.environ["QT_QPA_PLATFORM"] = "offscreen"
     from PySide6.QtCore import Qt
     from PySide6.QtTest import QTest
-    from PySide6.QtWidgets import QApplication, QFileDialog, QMessageBox
+    from PySide6.QtWidgets import QApplication, QFileDialog, QInputDialog, QMessageBox
     from playdroid.gui import Window
 
 
@@ -53,7 +53,7 @@ class DesktopTests(unittest.TestCase):
         for width, height in ((1280, 720), (1920, 1080)):
             w.resize(width, height)
             self.app.processEvents()
-            for control in (w.install, w.retry, w.tabs, w.table, w.favorite, w.play):
+            for control in (w.install, w.retry, w.tabs, w.table, w.note, w.favorite, w.play):
                 self.assertTrue(w.rect().contains(control.geometry()))
                 self.assertGreaterEqual(control.width(), control.minimumSizeHint().width())
         w.search.setFocus()
@@ -74,6 +74,25 @@ class DesktopTests(unittest.TestCase):
         w.retry.click()
         self.wait()
         self.assertTrue(w.play.isEnabled())
+
+    def test_cached_note_edit_and_cancel(self):
+        w = self.window
+        self.runner.side_effect = [FileNotFoundError()]
+        w.retry.click()
+        self.wait()
+        w.search.setText("two")
+        note = "Synthetic: native controller reconnect"
+        with patch.object(QInputDialog, "getMultiLineText",
+                          side_effect=[(note, True), ("discard", False)]) as dialog:
+            w.note.click()
+            self.wait()
+            w.note.click()
+            self.assertEqual(dialog.call_args.args[-1], note)
+        self.assertIsNone(w.job)
+        self.assertEqual(w.rows[1]["test_note"], note)
+        self.assertIsNone(w.rows[0]["test_note"])
+        self.assertEqual(self.runner.call_count, 3)
+        self.assertFalse(w.play.isEnabled())
 
     def test_play_once(self):
         w = self.window
