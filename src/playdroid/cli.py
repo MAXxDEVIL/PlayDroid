@@ -30,6 +30,7 @@ def main(argv=None, runner=run, spawn=spawn_session):
         ("start", "Start or reuse a session; keep this terminal open"),
         ("inspect", "Inspect a local standalone APK offline"),
         ("install", "Preview and confirm one local APK"),
+        ("gui", "Open the optional desktop library"),
     ):
         sub = commands.add_parser(name, help=description, allow_abbrev=False)
         sub.add_argument("--json", action="store_true", help="Emit one JSON object")
@@ -44,7 +45,14 @@ def main(argv=None, runner=run, spawn=spawn_session):
     child = None
     try:
         args = parser.parse_args(argv)
-        if args.action == "start":
+        if args.action == "gui":
+            try:
+                from .gui import launch
+            except ImportError:
+                raise Failure(3, "missing_gui", "Install desktop support: python -m pip install -e '.[gui]'")
+            launch()
+            code, message = "closed", "Library closed."
+        elif args.action == "start":
             child = start(data, runner, spawn)
             code, message = "ready", "Session ready."
             if child is not None:

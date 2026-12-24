@@ -8,5 +8,8 @@ version = "0.1.0.dev1"
 description = "Waydroid game launcher for Linux"
 requires-python = ">=3.11"
 
+[project.optional-dependencies]
+gui = ["PySide6-Essentials>=6.6"]
+
 [project.scripts]
 playdroid = "playdroid.cli:main"

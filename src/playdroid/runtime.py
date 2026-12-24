@@ -84,6 +84,8 @@ def command(runner, *args, timeout=5):
         result = runner(["waydroid", *args], timeout)
     except FileNotFoundError:
         raise Failure(3, "missing_runtime", "Waydroid missing. Check installation and PATH.")
+    except InterruptedError:
+        raise Failure(2, "cancelled", "Request cancelled. Recheck Android before retrying.")
     except subprocess.TimeoutExpired:
         raise Failure(5, "timeout", f"{step} timed out after {timeout}s. Check waydroid status.")
     except OutputLimitExceeded:

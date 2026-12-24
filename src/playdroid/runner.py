@@ -12,7 +12,7 @@ class OutputLimitExceeded(Exception):
     pass
 
 
-def run(argv, timeout):
+def run(argv, timeout, *, cancelled=None):
     deadline = time.monotonic() + timeout
     stdout, stderr = bytearray(), bytearray()
     with subprocess.Popen(
@@ -25,7 +25,9 @@ def run(argv, timeout):
                 remaining = deadline - time.monotonic()
                 if remaining <= 0:
                     raise subprocess.TimeoutExpired(argv, timeout)
-                for key, _ in pipes.select(remaining):
+                if cancelled and cancelled():
+                    raise InterruptedError
+                for key, _ in pipes.select(min(remaining, 0.1) if cancelled else remaining):
                     chunk = os.read(key.fd, 65536)
                     if not chunk:
                         pipes.unregister(key.fd)
@@ -33,7 +35,16 @@ def run(argv, timeout):
                     if len(stdout) + len(stderr) + len(chunk) > MAX_OUTPUT:
                         raise OutputLimitExceeded
                     key.data.extend(chunk)
-            status = proc.wait(timeout=deadline - time.monotonic())
+            while True:
+                if cancelled and cancelled():
+                    raise InterruptedError
+                remaining = deadline - time.monotonic()
+                try:
+                    status = proc.wait(timeout=min(0.1, remaining) if cancelled else remaining)
+                    break
+                except subprocess.TimeoutExpired:
+                    if not cancelled or time.monotonic() >= deadline:
+                        raise
         finally:
             if proc.poll() is None:
                 proc.kill()

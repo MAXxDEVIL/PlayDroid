@@ -1,11 +1,11 @@
 # PlayDroid
 A lightweight, open-source Android game launcher for Linux powered by Waydroid, featuring APK management, compatibility detection, a modern game library, and customizable gaming controls.
 
-## Current scope: experimental CLI
+## Current scope: experimental CLI and desktop library
 
 The CLI checks the host, starts a session on request, inspects and installs
-standalone APKs, lists Android apps and requests launches. The desktop library
-and custom controls are future work.
+standalone APKs, lists Android apps and requests launches. The optional desktop
+library adds search, favorites and recent requests. Custom controls are future work.
 Use Python 3.11+ on CachyOS/Arch x86_64. Runtime commands require a
 [configured Waydroid installation](https://docs.waydro.id/usage/install-on-desktops)
 on Wayland. PlayDroid does not configure the host.
@@ -38,6 +38,29 @@ python -m playdroid list
 Installation may fetch build tools. For offline tests without installation,
 run `env PYTHONPATH=src python -m unittest discover -v` in either shell.
 Tests use synthetic Waydroid output and never launch Android apps.
+
+### Optional desktop (Bash or Fish)
+
+With the environment activated, install Qt support and open the library:
+
+```sh
+python -m pip install -e '.[gui]'
+playdroid gui
+```
+
+Use **Recheck** after starting Waydroid. Search by name or package ID, select a
+row and choose **Add favorite** or **Play**. **Recent** tracks successful desktop
+launch requests. **Install APK** previews the file and asks for confirmation.
+Cancelling stops the local request; Android may already have acted on it.
+Recheck before retrying. Closing the library does not stop Waydroid.
+
+Metadata lives in `$XDG_DATA_HOME/playdroid/library.sqlite3`, defaulting to
+`~/.local/share/playdroid/library.sqlite3`. Cached apps remain visible during
+outages. Game saves stay in Android.
+
+`python -m unittest discover -v` includes offscreen desktop tests when Qt is
+installed. Run `env QT_SCALE_FACTOR=1.5 python -m unittest tests.test_gui`
+to repeat them at 150% scaling.
 
 To launch an authorized game, replace `PACKAGE` in `playdroid play PACKAGE`
 with its exact installed ID. `launch_requested` does not verify gameplay.

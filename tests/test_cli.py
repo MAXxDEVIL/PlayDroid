@@ -150,3 +150,8 @@ class RunnerTests(unittest.TestCase):
     def test_deadline(self):
         with self.assertRaises(subprocess.TimeoutExpired):
             run([sys.executable, "-c", "import time; time.sleep(10)"], 0.05)
+
+    def test_cancel_silent_process(self):
+        with self.assertRaises(InterruptedError):
+            run([sys.executable, "-c", "import time; time.sleep(10)"], 2,
+                cancelled=Mock(side_effect=[False, True]))

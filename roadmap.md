@@ -58,12 +58,18 @@ installation and gameplay remain unverified.
 
 ## M3 · Desktop MVP · 1–2 weeks
 
-- [ ] Build the optional PySide6 desktop shell around the existing services. Add setup guidance, search, favorites, recent launches, APK picker, confirmation and retry.
-- [ ] Persist library metadata with a schema version and transactional SQLite changes. Test restart, duplicate app names and temporary runtime loss.
-- [ ] Test keyboard navigation, clear focus, 1280×720 and 1920×1080 layouts, display scaling and cancellation during slow commands.
+- [x] Build the optional PySide6 desktop shell around the existing services. Add setup guidance, search, favorites, recent launches, APK picker, confirmation and retry.
+- [x] Persist library metadata with a schema version and transactional SQLite changes. Test restart, duplicate app names and temporary runtime loss.
+- [x] Test keyboard navigation, clear focus, 1280×720 and 1920×1080 layouts, display scaling and cancellation during slow commands.
 - [ ] Test two games for ten minutes each. Include one native x86_64 title if available. Record input, audio and relaunch separately.
 
 **Exit check** — A player can install, pin, launch and reopen a game from the GUI. The interface remains responsive during a simulated slow install. CLI functionality survives removal of the GUI dependency.
+
+Offline: `python -m unittest discover` passed with Qt and with Qt absent
+(desktop tests skipped). `env QT_SCALE_FACTOR=1.5 python -m unittest tests.test_gui`
+passed. Offscreen tests used synthetic apps at both target window sizes,
+checked keyboard focus and filtered the library during a slow mock install
+before cancellation. Physical Wayland testing and both playtests remain open.
 
 ## M4 · Arch release candidate · 4–7 days
 

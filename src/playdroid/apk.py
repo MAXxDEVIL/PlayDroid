@@ -72,11 +72,13 @@ def inspect(path, data):
     return stamp
 
 
-def process_apk(action, filename, data, runner, confirm):
+def process_apk(action, filename, data, runner, confirm, *, expected=None):
     path = Path(filename).absolute()
     stamp = inspect(path, data)
     if action == "inspect":
         return "inspected", "Inspection complete."
+    if expected is not None and expected != stamp:
+        raise Failure(2, "file_changed", "APK changed after preview. Select it again.")
     if not confirm(data):
         raise Failure(2, "cancelled", "Installation cancelled. Confirm explicitly to install.")
     before = {}
@@ -105,6 +107,8 @@ def process_apk(action, filename, data, runner, confirm):
         raise Failure(exc.exit_code, "refresh_failed", "Install requested. Run playdroid list before retrying.")
     added = {a["package"] for a in after["apps"]} - {a["package"] for a in before["apps"]}
     data["added_packages"] = sorted(added)
+    if expected is not None:
+        data["apps"] = after["apps"]
     if len(added) == 1:
         return "install_requested", f"New package observed: {data['added_packages'][0]}."
     return "install_requested", "Cannot identify a unique new package or verify an update."
