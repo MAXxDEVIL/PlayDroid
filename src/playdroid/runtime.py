@@ -181,8 +181,10 @@ def execute(action, package, data, runner=run):
         return "listed", f"{len(apps)} installed apps."
     if not any(app["package"] == package for app in apps):
         raise Failure(2, "not_installed", "Package absent. Check playdroid list.")
+    started = time.monotonic_ns()
     output = command(runner, "app", "launch", package, timeout=15)
+    elapsed = time.monotonic_ns() - started
     if output.strip():
         raise Failure(4, "unknown_launch", "Unexpected launch output. Check Android before retrying.")
-    data["package"] = package
+    data.update(package=package, request_ms=elapsed / 1_000_000)
     return "launch_requested", f"Launch requested for {package}. Gameplay unverified."

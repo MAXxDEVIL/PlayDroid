@@ -66,6 +66,11 @@ To launch an authorized game, replace `PACKAGE` in `playdroid play PACKAGE`
 with its exact installed ID. `launch_requested` does not verify gameplay.
 Waydroid may start a session itself if it stops between validation and launch.
 
+For a warm launch, `playdroid play PACKAGE --json` reports `data.request_ms`
+for the Waydroid launch command alone. It excludes the status and app-list
+checks. Time the first playable frame separately by observation. Record
+three trials under matching conditions in the [test log](roadmap.md#evidence-template).
+
 Append `--json` to any command for one object containing `schema_version`,
 `ok`, `code`, `data` and `message`. Exit codes: 0 success, 2 invalid input,
 3 unavailable runtime or host, 4 command or output failure, 5 timeout.

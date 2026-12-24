@@ -88,6 +88,14 @@ installed both packages, then upgraded revision 1 to a test-only revision 2.
 `/var/lib/waydroid` and the test user's `~/.local/share/waydroid`. No actual
 Android installation or game saves were used.
 
+[Hosted run 1](https://github.com/MAXxDEVIL/PlayDroid/actions/runs/51638679580)
+passed the Python 3.11 CLI checks, failed during desktop dependency setup
+and cancelled 3.14. The revised workflow passed `actionlint`. Its shell steps
+passed locally in clean Python 3.11 and 3.14 Debian containers: 29 passed
+and 5 skipped without Qt, then 34 passed with Qt on each version.
+Hosted verification remains open. Synthetic timing tests confirm `request_ms`
+excludes preflight checks. No real launch times have been measured.
+
 **v0.1 release gate** — M0–M4 evidence exists, two games meet the ten-minute test on the AMD host, no outstanding data-loss or unintended system-change bugs remain, and a clean install succeeds. Keep the build labeled experimental until then.
 
 ## M5 · After v0.1 · Prioritize from test evidence
@@ -107,5 +115,12 @@ Copy one row per game and environment into the project test log. All milestones 
 | Date / build | Game / version / source | Host / compositor / renderer | Android / Waydroid / ABI | Input / audio | Minutes / relaunch | Outcome / issue |
 | --- | --- | --- | --- | --- | --- | --- |
 | Pending | — | — | — | — | — | Untested |
+
+For each game, record the reproduction steps and three warm trials. Keep the
+same session, renderer and initial game state for direct and launcher runs.
+Record request duration and time to first playable frame separately, with
+median and min–max for each. For native controller testing, note the model,
+connection type, movement and button response before disconnecting, after
+reconnecting and after relaunch. Record any stuck input or required restart.
 
 For each work session, check only completed items, record commands and observed results, and leave the next unresolved item visible.

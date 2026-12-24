@@ -87,8 +87,21 @@ class CliTests(unittest.TestCase):
             self.assertEqual(data["apps"], [{"label": "Example", "package": p} for p in expected])
 
     def test_exact_launch(self):
-        self.check(["play", "com.example.two"], [result(READY), result(APPS), result()],
-                   [STATUS, LIST, LAUNCH], 0, "launch_requested")
+        events = []
+
+        def respond(argv, timeout):
+            events.append(argv[-1])
+            return result({"status": READY, "list": APPS}.get(argv[-1], ""))
+
+        def clock():
+            events.append("clock")
+            return len(events) * 1_250_000
+
+        with patch("playdroid.runtime.time.monotonic_ns", clock):
+            data = self.check(["play", "com.example.two"], respond,
+                              [STATUS, LIST, LAUNCH], 0, "launch_requested")
+        self.assertEqual(events, ["status", "list", "clock", "com.example.two", "clock"])
+        self.assertEqual(data["request_ms"], 2.5)
 
     def test_fresh_list_on_each_request(self):
         runner = Mock(side_effect=[result(READY), result(APPS), result(), result(READY), result()])
