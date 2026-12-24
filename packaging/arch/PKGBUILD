@@ -1,0 +1,46 @@
+# Local development build. Run makepkg from packaging/arch in a PlayDroid checkout.
+pkgbase=playdroid
+pkgname=(playdroid playdroid-desktop)
+pkgver=0.1.0dev1
+pkgrel=1
+pkgdesc='Experimental Waydroid game launcher for Linux'
+arch=(x86_64)
+url='https://github.com/MAXxDEVIL/PlayDroid'
+license=('LicenseRef-Unspecified')
+makedepends=(python-build python-installer python-setuptools python-wheel)
+checkdepends=(desktop-file-utils)
+
+prepare() {
+    local repo="$startdir/../.."
+    install -Dm644 "$repo/pyproject.toml" "$srcdir/project/pyproject.toml"
+    install -Dm644 -t "$srcdir/project/src/playdroid" "$repo"/src/playdroid/*.py
+    install -Dm644 -t "$srcdir/project/tests" "$repo"/tests/*.py
+    install -Dm644 -t "$srcdir/project" "$startdir"/playdroid.{desktop,svg}
+}
+
+build() {
+    cd "$srcdir/project"
+    python -m build --wheel --no-isolation
+}
+
+check() {
+    cd "$srcdir/project"
+    desktop-file-validate playdroid.desktop
+    PYTHONPATH="src${PYTHONPATH:+:$PYTHONPATH}" python -m unittest discover
+}
+
+package_playdroid() {
+    depends=('python>=3.11')
+    optdepends=('waydroid: Android runtime for app discovery, installation and launch'
+                'playdroid-desktop: Qt library and desktop menu entry')
+    cd "$srcdir/project"
+    python -m installer --destdir="$pkgdir" dist/*.whl
+}
+
+package_playdroid-desktop() {
+    pkgdesc='Desktop integration for PlayDroid'
+    depends=("playdroid=$pkgver-$pkgrel" 'pyside6>=6.6')
+    cd "$srcdir/project"
+    install -Dm644 playdroid.desktop "$pkgdir/usr/share/applications/playdroid.desktop"
+    install -Dm644 playdroid.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/playdroid.svg"
+}

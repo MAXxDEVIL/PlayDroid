@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=PlayDroid
+Comment=Browse and launch Android games with Waydroid
+Exec=playdroid gui
+TryExec=playdroid
+Icon=playdroid
+Terminal=false
+Categories=Game;
+Keywords=Android;Waydroid;APK;

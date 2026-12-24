@@ -1,0 +1,35 @@
+name: PlayDroid checks
+on: [push, pull_request]
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        python: ["3.11", "3.14"]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Build and install the wheel
+        run: |
+          python -m pip wheel --no-deps --wheel-dir dist .
+          python -m pip install --no-index dist/*.whl
+      - name: Test CLI without Qt
+        run: |
+          python -m unittest discover -v
+          playdroid --help
+          python -m playdroid --help
+      - name: Install optional desktop dependencies
+        run: |
+          wheel=(dist/*.whl)
+          python -m pip install "${wheel[0]}[gui]"
+          python -c "from playdroid.gui import Window"
+      - name: Test desktop offscreen
+        run: python -m unittest discover -v

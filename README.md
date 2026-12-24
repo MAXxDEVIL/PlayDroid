@@ -1,7 +1,7 @@
 # PlayDroid
-A lightweight, open-source Android game launcher for Linux powered by Waydroid, featuring APK management, compatibility detection, a modern game library, and customizable gaming controls.
+PlayDroid is an experimental Android game launcher for CachyOS and Arch Linux on x86_64 Wayland desktops.
 
-## Current scope: experimental CLI and desktop library
+## Quick start
 
 The CLI checks the host, starts a session on request, inspects and installs
 standalone APKs, lists Android apps and requests launches. The optional desktop
@@ -99,3 +99,55 @@ and non-interactive installs cancel unless explicitly approved with `--yes`.
 The installer gets one request with a 180-second deadline. A list comparison
 shows newly visible packages; updates may remain unidentified. After a timeout
 PlayDroid tries to refresh the list. Check Android before manually retrying.
+
+## Local builds
+
+To build a wheel in the activated environment, run
+`python -m pip wheel --no-deps --wheel-dir dist .`. The wheel provides the
+CLI and optional GUI code. Desktop menu integration is packaged separately.
+
+For Arch, start in the checkout root outside the virtual environment. The
+local recipe needs `base-devel`, `python`, `python-build`, `python-installer`,
+`python-setuptools`, `python-wheel` and `desktop-file-utils`.
+
+```sh
+cd packaging/arch
+makepkg --cleanbuild
+```
+
+This builds two local packages without installing them. `playdroid` contains
+the CLI and Python modules. `playdroid-desktop` adds the launcher entry and
+icon and requires the matching core build and `pyside6` 6.6+. Waydroid is an
+external runtime; offline inspection works without it. Rebuild the packages
+after an Arch Python minor-version upgrade.
+
+**Distribution pending:** This checkout has no project license. The icon is
+original SVG artwork. No game assets, APKs, Android images or Qt binaries
+are bundled. Choose a license covering code and artwork before redistribution.
+
+## Compatibility and limits
+
+No game has a verified playtest yet. These are packaging hints for an assumed
+x86_64 guest. The host CPU and GPU do not establish the guest ABI or renderer.
+
+| APK contents | Expected result |
+| --- | --- |
+| x86_64, including mixed builds | Candidate for testing |
+| 32-bit x86 only | Requires 32-bit guest support |
+| ARM only | Unsupported on the baseline image |
+| No recognized native libraries | Unknown; test on the target image |
+| Split sets, bundles or extra game data | Outside the single-APK workflow |
+
+Games may depend on unavailable services, graphics features or touch input.
+For integrity or anti-cheat refusals, use a supported platform.
+
+## Troubleshooting
+
+| Symptom | Next step |
+| --- | --- |
+| Missing Waydroid or incomplete setup | Check `waydroid --version` and follow the [Arch guide](https://wiki.archlinux.org/title/Waydroid). |
+| Stopped session | Run `playdroid start` in a dedicated terminal and select **Recheck**. |
+| Unknown state or cached apps | Compare `waydroid status` and `waydroid app list`. Redact identifiers before sharing output. |
+| Missing GUI | Install the GUI extra in the active environment or use the matching Arch desktop package. |
+| Install timed out or package unclear | Check the Android app list before retrying. Updates may leave package IDs unchanged. |
+| Game never opens | Compare a direct Waydroid launch of the same authorized game. Record the error and guest renderer. |

@@ -73,10 +73,20 @@ before cancellation. Physical Wayland testing and both playtests remain open.
 
 ## M4 · Arch release candidate · 4–7 days
 
-- [ ] Build a wheel and an Arch PKGBUILD. Document Python, optional Qt and external Waydroid requirements. Add a desktop entry and original icon.
-- [ ] Run offline tests in CI. Test package install, upgrade and removal on a clean Arch-based system. Check that removal leaves Android data untouched.
+- [x] Build a wheel and an Arch PKGBUILD. Document Python, optional Qt and external Waydroid requirements. Add a desktop entry and original icon.
+- [ ] Run offline tests in hosted CI.
+- [x] Test package install, upgrade and removal on a clean Arch-based system. Check that removal leaves synthetic data in Waydroid directories untouched.
 - [ ] Repeat three warm launches per test game. Record median and range for request time and manually observed time to playable state. Compare against the M0 baseline under the same conditions.
-- [ ] Write a quick start, known limitations, troubleshooting guide and compatibility table. Check licenses before distributing any assets.
+- [x] Write a quick start, known limitations, troubleshooting guide and compatibility table.
+- [ ] Choose a project license and confirm distribution rights for the code and icon before publishing.
+
+Local evidence: `python -m build --wheel --no-isolation` produced the development
+wheel. `desktop-file-validate` and `actionlint` passed. In a disposable rootless
+Arch Linux base container, `makepkg` passed 34 tests per build. `pacman -U`
+installed both packages, then upgraded revision 1 to a test-only revision 2.
+`pacman -R` removed both packages and the CLI. Synthetic files survived under
+`/var/lib/waydroid` and the test user's `~/.local/share/waydroid`. No actual
+Android installation or game saves were used.
 
 **v0.1 release gate** — M0–M4 evidence exists, two games meet the ten-minute test on the AMD host, no outstanding data-loss or unintended system-change bugs remain, and a clean install succeeds. Keep the build labeled experimental until then.
 
