@@ -42,7 +42,8 @@ def parse_status(text):
         state = "stopped"
     elif session == "STARTING" or (session == "RUNNING" and container == "STARTING"):
         state = "starting"
-    elif session == "RUNNING" and container == "RUNNING":
+    elif session == "RUNNING" and container in ("RUNNING", "FROZEN"):
+        # Waydroid wakes an idle container for app commands.
         state = "ready"
     return state, session, container
 
@@ -136,7 +137,8 @@ def start(data, runner, spawn):
                 try:
                     parse_apps(probe("app", "list"))
                 except Failure as exc:
-                    if exc.code not in ("command_failed", "stopped"):
+                    # Android can report RUNNING before the app service responds.
+                    if exc.code not in ("command_failed", "stopped", "timeout"):
                         raise
                 else:
                     data["started"] = child is not None

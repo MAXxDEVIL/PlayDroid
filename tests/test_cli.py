@@ -81,6 +81,12 @@ class CliTests(unittest.TestCase):
                 if code == "stopped":
                     self.assertIsNone(data["container"])
 
+    def test_idle_container_allows_app_commands(self):
+        idle = result("Session: RUNNING\nContainer: FROZEN")
+        data = self.check(["list"], [idle, result(APPS)], [STATUS, LIST], 0, "listed")
+        self.assertEqual(data["container"], "FROZEN")
+        self.assertEqual(data["state"], "ready")
+
     def test_duplicate_labels_and_empty_list(self):
         for text, expected in ((APPS, ["com.example.one", "com.example.two"]), ("", [])):
             data = self.check(["list"], [result(READY), result(text)], [STATUS, LIST], 0, "listed")

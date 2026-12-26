@@ -35,9 +35,10 @@ class Workflow(unittest.TestCase):
     def test_supervise(self, sleep):
         spawn = Mock()
         spawn.return_value.poll.return_value = None
-        replies = [result("Session: STOPPED"), result(READY), result(stderr="not ready"),
+        replies = [result("Session: STOPPED"), result(READY), subprocess.TimeoutExpired([], 5),
+                   result(READY), result(stderr="not ready"),
                    result(READY), result(APPS)]
-        self.invoke(["start"], replies, [STATUS, STATUS, LIST, STATUS, LIST], 0, "ready", spawn)
+        self.invoke(["start"], replies, [STATUS] + [STATUS, LIST] * 3, 0, "ready", spawn)
         spawn.assert_called_once_with(["waydroid", "session", "start"])
         spawn.return_value.wait.assert_called_once_with()
         spawn.return_value.terminate.assert_not_called()
